@@ -1,0 +1,34 @@
+name: Autonomous DevSecOps Agent Pipeline
+
+on:
+  push:
+    branches: [ "master", "main" ]
+
+jobs:
+  agent-triage:
+    # Routes the job directly to your AWS EC2 instance
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Execute Security Scan & AI Patching
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "🚀 Starting Autonomous Workflow on AWS..."
+          
+          # 1. Dynamically manage the virtual environment on the runner
+          if [ ! -d "venv" ]; then
+            echo "📦 Creating virtual environment..."
+            python3 -m venv venv
+          fi
+          
+          # 2. Activate and sync dependencies
+          source venv/bin/activate
+          pip install --upgrade pip
+          pip install crewai langchain-google-genai
+          
+          # 3. Execute the automated DevSecOps crew
+          python triage_crew.py
